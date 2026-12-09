@@ -22,13 +22,69 @@ export function TestimonialsSection() {
     // { name: "Empresa 5", url: "https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=200&q=80" },
   ]
 
-  const videoTestimonials = [
-    { name: "Gretel Schmittendorf", src: "/videos/capsula-gretel-schmittendorf-austral.mp4" },
-    { name: "Juan Graib", src: "/videos/capsula-juan-graib-se-cuecen-habas.mp4" },
-    { name: "Lucia Udry", src: "/videos/capsula-lucia-udry-kairos.mp4" },
-    { name: "Mariela Ottaviani", src: "/videos/capsula-mariela-ottaviani-camara-comercio.mp4" },
-    { name: "Martín Parejo", src: "/videos/capsula-martin-parejo-parejoagro.mp4" },
-    { name: "Victoria Lehn", src: "/videos/capsula-victoria-lehn-lacruda.mp4" },
+  const videoTestimonials: {
+    name: string
+    src: string
+    caption?: {
+      role: string
+      program: string
+      mentors: string
+    }
+  }[] = [
+    {
+      name: "Victoria Lehn",
+      src: "/videos/capsula-victoria-lehn-lacruda.mp4",
+      caption: {
+        role: "F. y CEO @Lacruda (Santa Fe, Arg)",
+        program: "Academy 26, CEO & Business Control PRO",
+        mentors: "Federico & Patricio",
+      },
+    },
+    {
+      name: "Gretel Schmittendorf",
+      src: "/videos/capsula-gretel-schmittendorf-austral.mp4",
+      caption: {
+        role: "CEO @Austral (Esperanza, Santa Fe, Arg)",
+        program: "MVP Academy 25, CEO PRO 26",
+        mentors: "Facundo",
+      },
+    },
+    {
+      name: "Lucia Udry",
+      src: "/videos/capsula-lucia-udry-kairos.mp4",
+      caption: {
+        role: "F y CEO @Kairos Events (Buenos Aires, Arg)",
+        program: "Academy 26 & All In PRO",
+        mentors: "Charly, Facundo y Agustín",
+      },
+    },
+    {
+      name: "Juan Graib",
+      src: "/videos/capsula-juan-graib-se-cuecen-habas.mp4",
+      caption: {
+        role: "F y CEO @Se Cuecen Habas (Buenos Aires, Arg)",
+        program: "Academy 26 & All in PRO",
+        mentors: "Charly, Facundo y Patricio",
+      },
+    },
+    {
+      name: "Martín Parejo",
+      src: "/videos/capsula-martin-parejo-parejoagro.mp4",
+      caption: {
+        role: "F y CEO @Parejo Agro (La Carlota, Córdoba, Arg)",
+        program: "Academy 26 PRO Dir & Business Control",
+        mentors: "Facundo y Patricio",
+      },
+    },
+    {
+      name: "Mariela Ottaviani",
+      src: "/videos/capsula-mariela-ottaviani-camara-comercio.mp4",
+      caption: {
+        role: "CEO @Cámara Comercio Carlos Casares (Buenos Aires)",
+        program: "Academy 26 y 22, CEO PRO",
+        mentors: "Facundo",
+      },
+    },
     { name: "Manuel Bersi", src: "/videos/testimonio-2-manuel-bersi.mp4" },
     { name: "Viviana Coustarot", src: "/videos/testimonio-3-viviana-coustarot.mp4" },
     { name: "Marcelo Dandolo", src: "/videos/testimonio-5-marcelo-dandolo.mp4" },
@@ -117,17 +173,39 @@ export function TestimonialsSection() {
                      }
                    }}
                  />
-                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                 <div
+                   className={`absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-transparent pointer-events-none transition-opacity duration-500 ${
+                     v.caption ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                   }`}
+                 />
                  
                  {/* Audio Indicator */}
-                 <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                 <div className="absolute top-3.5 right-3.5 z-10 bg-black/40 backdrop-blur-md p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
                    {unmutedIndex === i ? <Volume2 className="w-4 h-4 text-accent" /> : <VolumeX className="w-4 h-4 opacity-50" />}
                  </div>
 
-                 {/* <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
-                   <p className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-md">{v.name}</p>
-                   <div className="w-6 h-px bg-accent mt-1" />
-                 </div> */}
+                 {v.caption && (
+                   <>
+                     <div className="absolute top-0 inset-x-0 p-3.5 pr-12 pb-10 bg-linear-to-b from-black/85 via-black/45 to-transparent pointer-events-none">
+                       <p className="text-xs font-bold tracking-wide text-white leading-tight drop-shadow-sm">
+                         {v.name}
+                       </p>
+                       <div className="w-6 h-px bg-accent mt-1.5" />
+                     </div>
+
+                     <div className="absolute bottom-0 inset-x-0 p-3.5 pt-10 bg-linear-to-t from-black/90 via-black/70 to-transparent pointer-events-none">
+                       <p className="text-[10px] leading-snug text-white/90 font-medium">
+                         {v.caption.role}
+                       </p>
+                       <p className="text-[10px] leading-snug text-accent font-semibold mt-1">
+                         {v.caption.program}
+                       </p>
+                       <p className="text-[9.5px] leading-snug text-white/70 mt-0.5">
+                         {v.caption.mentors}
+                       </p>
+                     </div>
+                   </>
+                 )}
               </div>
             ))}
           </div>
