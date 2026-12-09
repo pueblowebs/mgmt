@@ -1,11 +1,18 @@
 "use client"
 
 // import Image from "next/image"
-import { useState } from "react"
-import { Volume2, VolumeX } from "lucide-react"
+import { useRef, useState } from "react"
+import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react"
 
 export function TestimonialsSection() {
   const [unmutedIndex, setUnmutedIndex] = useState<number | null>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  const scroll = (direction: "left" | "right") => {
+    if (!scrollRef.current) return
+    const offset = direction === "left" ? -320 : 320
+    scrollRef.current.scrollBy({ left: offset, behavior: "smooth" })
+  }
   
   const logos = [
     { name: "Empresa 1", url: "https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=200&q=80" },
@@ -16,6 +23,12 @@ export function TestimonialsSection() {
   ]
 
   const videoTestimonials = [
+    { name: "Gretel Schmittendorf", src: "/videos/capsula-gretel-schmittendorf-austral.mp4" },
+    { name: "Juan Graib", src: "/videos/capsula-juan-graib-se-cuecen-habas.mp4" },
+    { name: "Lucia Udry", src: "/videos/capsula-lucia-udry-kairos.mp4" },
+    { name: "Mariela Ottaviani", src: "/videos/capsula-mariela-ottaviani-camara-comercio.mp4" },
+    { name: "Martín Parejo", src: "/videos/capsula-martin-parejo-parejoagro.mp4" },
+    { name: "Victoria Lehn", src: "/videos/capsula-victoria-lehn-lacruda.mp4" },
     { name: "Manuel Bersi", src: "/videos/testimonio-2-manuel-bersi.mp4" },
     { name: "Viviana Coustarot", src: "/videos/testimonio-3-viviana-coustarot.mp4" },
     { name: "Marcelo Dandolo", src: "/videos/testimonio-5-marcelo-dandolo.mp4" },
@@ -65,44 +78,68 @@ export function TestimonialsSection() {
         </div> */}
 
         {/* Video Testimonials Reels - Compact Row */}
-        <div className="flex lg:justify-center gap-6 md:gap-8  overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide px-4">
-          {videoTestimonials.map((v, i) => (
-            <div 
-              key={i} 
-              onClick={(e) => {
-                const video = e.currentTarget.querySelector('video')
-                if (video) handleVideoClick(i, video)
-              }}
-              className="group relative w-65 md:w-55 lg:w-50 aspect-9/16 rounded-xl overflow-hidden bg-secondary/10 shrink-0 border border-foreground/5 hover:border-accent/40 transition-all shadow-lg cursor-pointer snap-center"
-            >
-               <video 
-                 src={v.src} 
-                 className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
-                 muted={unmutedIndex !== i}
-                 loop
-                 playsInline
-                 onMouseEnter={(e) => (e.target as HTMLVideoElement).play()}
-                 onMouseLeave={(e) => {
-                   const video = (e.target as HTMLVideoElement)
-                   if (unmutedIndex !== i) {
-                     video.pause()
-                     video.currentTime = 0
-                   }
-                 }}
-               />
-               <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-               
-               {/* Audio Indicator */}
-               <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                 {unmutedIndex === i ? <Volume2 className="w-4 h-4 text-accent" /> : <VolumeX className="w-4 h-4 opacity-50" />}
-               </div>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scroll("left")}
+            aria-label="Ver videos anteriores"
+            className="hidden md:flex items-center justify-center absolute -left-2 lg:-left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/80 backdrop-blur-md border border-foreground/10 text-foreground hover:border-accent/50 hover:text-accent transition-all shadow-md cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-               {/* <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
-                 <p className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-md">{v.name}</p>
-                 <div className="w-6 h-px bg-accent mt-1" />
-               </div> */}
-            </div>
-          ))}
+          <div
+            ref={scrollRef}
+            className="flex gap-6 md:gap-8 overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide px-4"
+          >
+            {videoTestimonials.map((v, i) => (
+              <div 
+                key={i} 
+                onClick={(e) => {
+                  const video = e.currentTarget.querySelector('video')
+                  if (video) handleVideoClick(i, video)
+                }}
+                className="group relative w-65 md:w-55 lg:w-50 aspect-9/16 rounded-xl overflow-hidden bg-secondary/10 shrink-0 border border-foreground/5 hover:border-accent/40 transition-all shadow-lg cursor-pointer snap-center"
+              >
+                 <video 
+                   src={v.src} 
+                   preload="metadata"
+                   className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+                   muted={unmutedIndex !== i}
+                   loop
+                   playsInline
+                   onMouseEnter={(e) => (e.target as HTMLVideoElement).play()}
+                   onMouseLeave={(e) => {
+                     const video = (e.target as HTMLVideoElement)
+                     if (unmutedIndex !== i) {
+                       video.pause()
+                       video.currentTime = 0
+                     }
+                   }}
+                 />
+                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                 
+                 {/* Audio Indicator */}
+                 <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                   {unmutedIndex === i ? <Volume2 className="w-4 h-4 text-accent" /> : <VolumeX className="w-4 h-4 opacity-50" />}
+                 </div>
+
+                 {/* <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
+                   <p className="text-[10px] font-bold tracking-widest uppercase text-white drop-shadow-md">{v.name}</p>
+                   <div className="w-6 h-px bg-accent mt-1" />
+                 </div> */}
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scroll("right")}
+            aria-label="Ver más videos"
+            className="hidden md:flex items-center justify-center absolute -right-2 lg:-right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/80 backdrop-blur-md border border-foreground/10 text-foreground hover:border-accent/50 hover:text-accent transition-all shadow-md cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Text Testimonials Grid */}
