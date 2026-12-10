@@ -7,6 +7,19 @@ import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react"
 export function TestimonialsSection() {
   const [unmutedIndex, setUnmutedIndex] = useState<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+
+  const stopOtherVideos = (activeIndex: number) => {
+    videoRefs.current.forEach((video, idx) => {
+      if (idx !== activeIndex && video) {
+        if (!video.paused) {
+          video.pause()
+        }
+        video.currentTime = 0
+        video.muted = true
+      }
+    })
+  }
 
   const scroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return
@@ -101,7 +114,9 @@ export function TestimonialsSection() {
     if (unmutedIndex === index) {
       setUnmutedIndex(null)
       videoElement.muted = true
+      videoElement.pause()
     } else {
+      stopOtherVideos(index)
       setUnmutedIndex(index)
       videoElement.muted = false
       videoElement.currentTime = 0
@@ -158,13 +173,26 @@ export function TestimonialsSection() {
                 className="group relative w-65 md:w-55 lg:w-50 aspect-9/16 rounded-xl overflow-hidden bg-secondary/10 shrink-0 border border-foreground/5 hover:border-accent/40 transition-all shadow-lg cursor-pointer snap-center"
               >
                  <video 
+                   ref={(el) => {
+                     videoRefs.current[i] = el
+                   }}
                    src={v.src} 
                    preload="metadata"
-                   className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+                   className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
+                     unmutedIndex === i ? "grayscale-0" : "grayscale group-hover:grayscale-0"
+                   }`}
                    muted={unmutedIndex !== i}
                    loop
                    playsInline
-                   onMouseEnter={(e) => (e.target as HTMLVideoElement).play()}
+                   onPlay={() => {
+                     stopOtherVideos(i)
+                     setUnmutedIndex((prev) => (prev !== null && prev !== i ? null : prev))
+                   }}
+                   onMouseEnter={(e) => {
+                     stopOtherVideos(i)
+                     setUnmutedIndex((prev) => (prev !== null && prev !== i ? null : prev))
+                     ;(e.target as HTMLVideoElement).play()
+                   }}
                    onMouseLeave={(e) => {
                      const video = (e.target as HTMLVideoElement)
                      if (unmutedIndex !== i) {
@@ -180,7 +208,11 @@ export function TestimonialsSection() {
                  />
                  
                  {/* Audio Indicator */}
-                 <div className="absolute top-3.5 right-3.5 z-10 bg-black/40 backdrop-blur-md p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                 <div
+                   className={`absolute top-3.5 right-3.5 z-10 bg-black/40 backdrop-blur-md p-2 rounded-full text-white transition-opacity ${
+                     unmutedIndex === i ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                   }`}
+                 >
                    {unmutedIndex === i ? <Volume2 className="w-4 h-4 text-accent" /> : <VolumeX className="w-4 h-4 opacity-50" />}
                  </div>
 
