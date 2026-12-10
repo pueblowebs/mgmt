@@ -38,6 +38,7 @@ export function TestimonialsSection() {
   const videoTestimonials: {
     name: string
     src: string
+    featured?: boolean
     caption?: {
       role: string
       program: string
@@ -45,21 +46,22 @@ export function TestimonialsSection() {
     }
   }[] = [
     {
+      name: "Gretel Schmittendorf",
+      src: "/videos/capsula-gretel-schmittendorf-austral.mp4",
+      featured: true,
+      caption: {
+        role: "CEO @Austral (Esperanza, Santa Fe, Arg)",
+        program: "MVP Academy 25, CEO PRO 26",
+        mentors: "Facundo",
+      },
+    },
+    {
       name: "Victoria Lehn",
       src: "/videos/capsula-victoria-lehn-lacruda.mp4",
       caption: {
         role: "F. y CEO @Lacruda (Santa Fe, Arg)",
         program: "Academy 26, CEO & Business Control PRO",
         mentors: "Federico & Patricio",
-      },
-    },
-    {
-      name: "Gretel Schmittendorf",
-      src: "/videos/capsula-gretel-schmittendorf-austral.mp4",
-      caption: {
-        role: "CEO @Austral (Esperanza, Santa Fe, Arg)",
-        program: "MVP Academy 25, CEO PRO 26",
-        mentors: "Facundo",
       },
     },
     {
@@ -161,7 +163,7 @@ export function TestimonialsSection() {
 
           <div
             ref={scrollRef}
-            className="flex gap-6 md:gap-8 overflow-x-auto pb-8 snap-x snap-mandatory scrollbar-hide px-4"
+            className="flex gap-6 md:gap-8 overflow-x-auto pt-3 pb-8 snap-x snap-mandatory scrollbar-hide px-4"
           >
             {videoTestimonials.map((v, i) => (
               <div 
@@ -170,7 +172,11 @@ export function TestimonialsSection() {
                   const video = e.currentTarget.querySelector('video')
                   if (video) handleVideoClick(i, video)
                 }}
-                className="group relative w-65 md:w-55 lg:w-50 aspect-9/16 rounded-xl overflow-hidden bg-secondary/10 shrink-0 border border-foreground/5 hover:border-accent/40 transition-all shadow-lg cursor-pointer snap-center"
+                className={`group relative w-65 md:w-55 lg:w-50 aspect-9/16 rounded-xl overflow-hidden bg-secondary/10 shrink-0 transition-all cursor-pointer snap-center ${
+                  v.featured
+                    ? "border-2 border-accent ring-4 ring-accent/25 ring-offset-2 ring-offset-background shadow-xl shadow-accent/15"
+                    : "border border-foreground/5 hover:border-accent/40 shadow-lg"
+                }`}
               >
                  <video 
                    ref={(el) => {
